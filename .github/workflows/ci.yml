@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore
+        run: dotnet restore
+      - name: Build
+        run: dotnet build --no-restore -c Release
+      - name: Smoke run
+        run: dotnet run --project DotNet.RAG.ClinicalAssistant.csproj --no-build || true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
